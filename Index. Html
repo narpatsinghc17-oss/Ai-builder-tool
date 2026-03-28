@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Builder Tool</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+    
+    <style>
+        :root { --p: #6366f1; --s: #10b981; --a: #f59e0b; --d: #ef4444; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: #f8fafc; color: #1e293b; overflow-x: hidden; }
+        
+        /* UI Components */
+        .nav { background: var(--p); color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 1.2rem; }
+        
+        .menu { 
+            display: flex; gap: 8px; padding: 12px; background: white; 
+            overflow-x: auto; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 100;
+        }
+        .menu button { 
+            padding: 10px 15px; border: 1px solid #e2e8f0; border-radius: 12px; 
+            background: #f1f5f9; color: #475569; font-weight: 600; font-size: 12px; white-space: nowrap;
+        }
+        .menu button:active { background: var(--p); color: white; }
+
+        /* Canvas Area */
+        #work-area { 
+            min-height: 80vh; margin: 15px; background: white; border-radius: 15px; 
+            padding: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border: 2px dashed #cbd5e1;
+        }
+
+        /* Blocks */
+        .block { 
+            position: relative; margin-bottom: 15px; padding: 15px; 
+            border: 1px solid #f1f5f9; border-radius: 10px; background: #fff;
+        }
+        .del { position: absolute; top: -5px; right: -5px; background: var(--d); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; }
+
+        /* Templates Styles */
+        .btn-action { display: block; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 10px; color: white; }
+        .bg-wa { background: #25d366; }
+        .bg-aff { background: #ff9900; }
+        .graphic-box { position: relative; width: 100%; border-radius: 10px; overflow: hidden; }
+        .graphic-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; text-align: center; font-weight: 900; }
+
+        /* Footer */
+        .footer { padding: 15px; display: flex; gap: 10px; background: white; border-top: 1px solid #e2e8f0; }
+        .btn-main { flex: 1; background: var(--p); color: white; border: none; padding: 16px; border-radius: 12px; font-weight: bold; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="nav">M-Builder v1.0</div>
+
+<div class="menu">
+    <button onclick="addHead()">+ Headline</button>
+    <button onclick="addGraphic()">+ Graphic Design</button>
+    <button onclick="addAffiliate()">+ Affiliate Item</button>
+    <button onclick="addEcom()">+ WA Order</button>
+</div>
+
+<div id="work-area">
+    <div style="text-align: center; color: #94a3b8; padding-top: 50px;">
+        <p>अपनी पसंद का बटन दबाएं!</p>
+        <small>Drag & Drop करके ऊपर-नीचे सेट करें</small>
+    </div>
+</div>
+
+<div class="footer">
+    <button class="btn-main" onclick="exportFinal()">Build & Download (.html)</button>
+</div>
+
+<script>
+    const area = document.getElementById('work-area');
+    new Sortable(area, { animation: 150, ghostClass: 'bg-indigo-100' });
+
+    function create(content) {
+        if(area.innerHTML.includes("बटन दबाएं")) area.innerHTML = "";
+        const div = document.createElement('div');
+        div.className = "block";
+        div.innerHTML = `<button class="del" onclick="this.parentElement.remove()">×</button>${content}`;
+        area.appendChild(div);
+    }
+
+    // 1. Headline
+    function addHead() {
+        create(`<h1 contenteditable="true" style="text-align:center; font-size:24px;">बड़ी हेडलाइन यहाँ लिखें</h1>`);
+    }
+
+    // 2. Graphic Design (Image + Text Overlay)
+    function addGraphic() {
+        const text = prompt("फोटो पर क्या लिखना है (जैसे: 50% OFF)?");
+        if(text) {
+            create(`
+                <div class="graphic-box">
+                    <img src="https://picsum.photos/400/200" style="width:100%; filter: brightness(0.7);">
+                    <div class="graphic-text" contenteditable="true" style="color:white; font-size:2rem; text-transform:uppercase;">${text}</div>
+                </div>
+            `);
+        }
+    }
+
+    // 3. Affiliate Card
+    function addAffiliate() {
+        const link = prompt("Amazon/Flipkart Link डालें:");
+        if(link) {
+            create(`
+                <div style="text-align:center;">
+                    <h3 contenteditable="true">Product Name</h3>
+                    <p style="color:var(--a); font-weight:bold;">Special Deal!</p>
+                    <a href="${link}" class="btn-action bg-aff" target="_blank">BUY ON AMAZON</a>
+                </div>
+            `);
+        }
+    }
+
+    // 4. E-commerce (WhatsApp)
+    function addEcom() {
+        const num = prompt("अपना WhatsApp नंबर (91... के साथ):");
+        if(num) {
+            create(`
+                <p contenteditable="true" style="text-align:center;">Order करने के लिए नीचे क्लिक करें</p>
+                <a href="https://wa.me/${num}?text=I%20want%20to%20order" class="btn-action bg-wa">ORDER VIA WHATSAPP</a>
+            `);
+        }
+    }
+
+    // 5. Final Build Function
+    function exportFinal() {
+        const bodyContent = area.innerHTML;
+        const fullHTML = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:sans-serif;padding:15px;}.btn-action{display:block;text-align:center;padding:12px;border-radius:8px;text-decoration:none;font-weight:bold;color:white;margin-top:10px;}.bg-wa{background:#25d366;}.bg-aff{background:#ff9900;}.graphic-box{position:relative;width:100%;border-radius:10px;overflow:hidden;}.graphic-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;text-align:center;font-weight:900;}.del{display:none;}</style></head><body>${bodyContent}</body></html>`;
+        
+        const blob = new Blob([fullHTML], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "my-new-software.html";
+        a.click();
+        alert("बधाई हो! आपका सॉफ्टवेयर पेज डाउनलोड हो गया है।");
+    }
+</script>
+
+</body>
+</html>
